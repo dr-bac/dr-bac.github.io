@@ -374,7 +374,7 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
    const d=document.createElement('div');d.className='tw';d.dir=t.getAttribute('dir')||'rtl';t.replaceWith(d);d.appendChild(t);});}
  function over(e){   // [need, av, برّا؟] — كلو بنفس اللحظة (لأن الصفحة ممكن تنزاح يمين/يسار بين قياس وقياس)
   const wr=document.querySelector('.wrap'),[WL,WR]=box(wr),[L0,R0]=box(e.parentElement),L=Math.max(L0,WL),R=Math.min(R0,WR);
-  const [lo,hi]=extent(e);return [hi-lo,R-L,!(hi-lo<=R-L+1&&lo>=L-1&&hi<=R+1)];}
+  const [lo,hi]=extent(e);return [hi-lo,R-L,!(hi-lo<=R-L+3&&lo>=L-3&&hi<=R+3)];}
  function sx(){try{document.documentElement.scrollLeft=0;document.body.scrollLeft=0;}catch(_){}}
  function fit(){
   // zoom مو font-size: لأن خطوط الجداول والملاحظات بـ pt وفراغاتها بـ mm ، فالـzoom بيصغّر كلشي سوا (وما في أسهم مرسومة جوّا هالصفحات غير خطوط الشطب ، وهي بالنسبة المئوية)
