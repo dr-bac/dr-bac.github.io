@@ -316,40 +316,45 @@ html{-webkit-text-size-adjust:100%; text-size-adjust:100%}
  function prep(wr){   // كل جدول جوّا .tw: إذا ما ساع حتى بعد التصغير ، بينسحب لليمين واليسار (من أولو: عمود x)
   wr.querySelectorAll('table').forEach(t=>{if(t.parentElement.closest('table')||t.parentElement.classList.contains('tw'))return;
    const d=document.createElement('div');d.className='tw';d.dir=t.getAttribute('dir')||'rtl';t.replaceWith(d);d.appendChild(t);});}
+ function over(e){   // [need, av, برّا؟] — كلو بنفس اللحظة (لأن الصفحة ممكن تنزاح يمين/يسار بين قياس وقياس)
+  const wr=document.querySelector('.wrap'),[WL,WR]=box(wr),[L0,R0]=box(e.parentElement),L=Math.max(L0,WL),R=Math.min(R0,WR);
+  const [lo,hi]=extent(e);return [hi-lo,R-L,!(hi-lo<=R-L+1&&lo>=L-1&&hi<=R+1)];}
+ function sx(){try{document.documentElement.scrollLeft=0;document.body.scrollLeft=0;}catch(_){}}
  function fit(){
   // zoom مو font-size: لأن خطوط الجداول والملاحظات بـ pt وفراغاتها بـ mm ، فالـzoom بيصغّر كلشي سوا (وما في أسهم مرسومة جوّا هالصفحات غير خطوط الشطب ، وهي بالنسبة المئوية)
   const wr=document.querySelector('.wrap');if(!wr)return;
   prep(wr);
   const all=[...wr.querySelectorAll(UNITS)].filter(e=>!e.parentElement.closest(UNITS));
-  all.forEach(e=>{if(e.dataset.fit){e.style.zoom='';e.style.overflowX='';delete e.dataset.fit;delete e.dataset.sc;}});
+  all.forEach(e=>{if(e.dataset.fit){e.style.zoom='';e.style.overflowX='';e.style.overflowY='';delete e.dataset.fit;}});
   wr.querySelectorAll('.tw').forEach(t=>{t.style.overflowX='';});
   wr.querySelectorAll('.swh').forEach(h=>h.remove());
-  const [WL,WR]=box(wr);
+  sx();
   for(let pass=0;pass<2;pass++){
    all.forEach(e=>{
-    const [L0,R0]=box(e.parentElement),L=Math.max(L0,WL),R=Math.min(R0,WR);
-    const [lo,hi]=extent(e),need=hi-lo,av=R-L;
-    if(need<=av+1&&lo>=L-1&&hi<=R+1)return;
+    const [need,av,bad]=over(e);if(!bad)return;
     const tab=e.matches('.tw')||e.querySelector('.tw'), floor=tab?.72:.55;
     const z0=parseFloat(e.style.zoom||'1');let k=Math.min(1,(av-2)/need);
     if(pass===1)k=Math.max(k,.85);
-    let z=z0*k;
-    if(z<floor){z=floor;e.dataset.sc='1';}
+    const z=Math.max(z0*k,floor);
     if(z<z0-.001){e.style.zoom=z.toFixed(3);e.dataset.fit='1';}
    });
   }
-  all.forEach(e=>{if(!e.dataset.sc)return;e.dataset.fit='1';
+  // 13/12 (صورة عامر من الآيفون): إذا لسا في شي أعرض من الشاشة ، بينسحب لحالو جوّا مكانو — والصفحة كلها ما بتنزاح أبداً
+  all.forEach(e=>{if(!over(e)[2])return;e.dataset.fit='1';
    const tws=e.matches('.tw')?[e]:[...e.querySelectorAll('.tw')];
-   if(!tws.length){e.style.overflowX='auto';return;}
+   if(!tws.length){e.style.overflowX='auto';e.style.overflowY='hidden';return;}
    tws.forEach(t=>{t.style.overflowX='auto';const h=document.createElement('div');h.className='swh';h.textContent='⇆ اسحب الجدول لتشوف باقيه';t.after(h);});});
+  sx();
  }
  function redraw(){['fixCancels','drawDist','drawTags','drawJumps','drawGlossArrows'].forEach(n=>{if(typeof window[n]==='function'){try{window[n]();}catch(_){}}});}
- function run(){fit();redraw();}
+ let q=0;function run(){if(q)return;q=requestAnimationFrame(()=>{q=0;fit();redraw();});}
  window.fitPhone=run;
  document.addEventListener('DOMContentLoaded',run);
- if(document.fonts&&document.fonts.ready)document.fonts.ready.then(run);
- window.addEventListener('load',run);
- let t;window.addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(run,150);});
+ if(document.fonts){if(document.fonts.ready)document.fonts.ready.then(run);
+  // خطوط الرياضيات (KaTeX) بتتحمّل متأخرة عالتلفون وبتعرّض الأسطر: منعيد القياس كل ما خلص تحميل خط
+  if(document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',run);}
+ window.addEventListener('load',()=>{run();setTimeout(run,1200);setTimeout(run,3500);});
+ let W=innerWidth,t;window.addEventListener('resize',()=>{if(innerWidth===W)return;W=innerWidth;clearTimeout(t);t=setTimeout(run,150);});
 })();
 </script><meta name="viewport" content="width=device-width, initial-scale=1"><style>
 html{background:#fff} body{margin:0 auto !important; max-width:560px; padding:0 0 24px !important; font-size:15px}
